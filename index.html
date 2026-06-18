@@ -1,0 +1,278 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gim Edukasi: Sel Elektrolisis - Fase F</title>
+    <style>
+        :root {
+            --primary: #1e3a8a;
+            --secondary: #3b82f6;
+            --success: #10b981;
+            --dark: #0f172a;
+            --light: #f8fafc;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: var(--dark);
+            color: var(--light);
+            margin: 0;
+            padding: 20px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+        }
+
+        #game-container {
+            width: 1024px;
+            height: 600px;
+            background: linear-gradient(135deg, #1e1b4b, #311042);
+            border-radius: 12px;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.5);
+            position: relative;
+            overflow: hidden;
+            border: 4px solid #4338ca;
+        }
+
+        .screen {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            display: none;
+            padding: 40px;
+            box-sizing: border-box;
+        }
+
+        .active {
+            display: flex;
+            flex-direction: column;
+        }
+
+        h1, h2 {
+            color: #60a5fa;
+            margin-top: 0;
+            text-align: center;
+        }
+
+        /* MAP SCREEN STYLE */
+        .map-bg {
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .path-container {
+            display: flex;
+            justify-content: space-around;
+            align-items: center;
+            width: 80%;
+            margin-top: 100px;
+            position: relative;
+        }
+
+        .path-line {
+            position: absolute;
+            top: 50%;
+            left: 10%;
+            width: 80%;
+            height: 4px;
+            border-top: 4px dotted #6366f1;
+            z-index: 1;
+        }
+
+        .stage-node {
+            width: 80px;
+            height: 80px;
+            background-color: #312e81;
+            border: 4px solid #4338ca;
+            border-radius: 50%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-weight: bold;
+            font-size: 1.2rem;
+            cursor: pointer;
+            z-index: 2;
+            transition: all 0.3s ease;
+            position: relative;
+            box-shadow: 0 0 15px rgba(99, 102, 241, 0.3);
+        }
+
+        .stage-node:hover {
+            transform: scale(1.15);
+            box-shadow: 0 0 25px rgba(99, 102, 241, 0.8);
+        }
+
+        .stage-node.cleared {
+            background-color: var(--success);
+            border-color: #059669;
+        }
+
+        .stage-node.locked {
+            background-color: #1e293b;
+            border-color: #475569;
+            color: #64748b;
+            cursor: not-allowed;
+        }
+
+        .stage-node.locked:hover {
+            transform: none;
+            box-shadow: none;
+        }
+
+        .node-label {
+            position: absolute;
+            bottom: -35px;
+            white-space: nowrap;
+            font-size: 0.9rem;
+            color: #cbd5e1;
+        }
+
+        /* BUTTONS & INTERACTIVE ELEMENTS */
+        .btn {
+            background-color: var(--secondary);
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            font-size: 1rem;
+            border-radius: 6px;
+            cursor: pointer;
+            align-self: center;
+            margin-top: 20px;
+            transition: background 0.2s;
+        }
+
+        .btn:hover {
+            background-color: #2563eb;
+        }
+
+        /* STAGE 1: TEXT CONTAINER */
+        .materi-box {
+            background: rgba(255,255,255,0.05);
+            padding: 25px;
+            border-radius: 8px;
+            overflow-y: auto;
+            flex-grow: 1;
+            line-height: 1.6;
+        }
+
+        /* STAGE 2: DRAG THE WORDS */
+        .drag-instructions {
+            background: rgba(59, 130, 246, 0.1);
+            padding: 10px;
+            border-radius: 6px;
+            margin-bottom: 15px;
+            text-align: center;
+        }
+
+        .sentence-container {
+            font-size: 1.15rem;
+            line-height: 2.5;
+            margin-bottom: 25px;
+            background: rgba(255,255,255,0.02);
+            padding: 20px;
+            border-radius: 8px;
+        }
+
+        .drop-zone {
+            display: inline-block;
+            width: 130px;
+            height: 30px;
+            background: #334155;
+            border: 2px dashed #64748b;
+            border-radius: 4px;
+            vertical-align: middle;
+            margin: 0 5px;
+            position: relative;
+            text-align: center;
+            line-height: 30px;
+        }
+
+        .words-bank {
+            display: flex;
+            gap: 15px;
+            justify-content: center;
+            flex-wrap: wrap;
+            margin-bottom: 20px;
+        }
+
+        .drag-word {
+            background: #475569;
+            padding: 5px 15px;
+            border-radius: 4px;
+            cursor: grab;
+            font-weight: 500;
+            user-select: none;
+        }
+
+        /* STAGE 3: QUESTION SET (MULTIPLE CHOICE) */
+        .options-container {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            margin-top: 20px;
+        }
+
+        .option-btn {
+            background: #334155;
+            color: white;
+            border: 2px solid #475569;
+            padding: 14px;
+            border-radius: 8px;
+            text-align: left;
+            font-size: 1rem;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .option-btn:hover {
+            background: #475569;
+            border-color: #94a3b8;
+        }
+
+        .feedback-box {
+            margin-top: 20px;
+            padding: 15px;
+            border-radius: 6px;
+            text-align: center;
+            font-weight: bold;
+            display: none;
+        }
+    </style>
+</head>
+<body>
+
+<div id="game-container">
+
+    <div id="screen-map" class="screen active map-bg">
+        <div>
+            <h1>SEL ELEKTROLISIS</h1>
+            <p style="text-align:center; color:#94a3b8;">Selesaikan setiap misi secara berurutan untuk menguasai konsep!</p>
+        </div>
+        
+        <div class="path-container">
+            <div class="path-line"></div>
+            
+            <div class="stage-node" id="node-1" onclick="startStage(1)">
+                1
+                <div class="node-label">01. Pengantar Sel</div>
+            </div>
+            
+            <div class="stage-node locked" id="node-2" onclick="startStage(2)">
+                2
+                <div class="node-label">02. Drag the Words</div>
+            </div>
+            
+            <div class="stage-node locked" id="node-3" onclick="startStage(3)">
+                3
+                <div class="node-label">03. Kuis Evaluasi</div>
+            </div>
+        </div>
+
+        <div id="final-status" style="margin-top: 40px;
